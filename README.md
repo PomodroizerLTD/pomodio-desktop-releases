@@ -45,18 +45,35 @@ sudo apt install ./Pomodio_1.0.0_amd64.deb
 
 ---
 
-## Verifying Checksums
+## Verifying Checksums & GPG Signature
 
-Every release includes a `SHA256SUMS.txt` manifest. Verify your download before installing:
+Every release includes `SHA256SUMS.txt`, its detached Ed25519 GPG signature (`SHA256SUMS.txt.asc`), and the Pomodroizer LTD public signing key (`POMODIO-RELEASE-KEY.asc`).
 
-- **Linux:**
-  ```bash
-  sha256sum -c --ignore-missing SHA256SUMS.txt
-  ```
-- **Windows (PowerShell):**
-  ```powershell
-  Get-FileHash .\Pomodio_1.0.0_x64-setup.exe -Algorithm SHA256
-  ```
+- **Signing Key Fingerprint:** `5F813CC3688A4DEB5C370D2D27C013646C55EDA5` (`Pomodroizer LTD Release Signing <engineering@pomod.io>`)
+
+### Linux (GPG + SHA-256)
+
+```bash
+# 1. Import the Pomodroizer LTD release signing public key
+curl -fsSLO https://github.com/PomodroizerLTD/pomodio-desktop-releases/releases/latest/download/POMODIO-RELEASE-KEY.asc
+gpg --import POMODIO-RELEASE-KEY.asc
+
+# 2. Download the checksum manifest and its detached signature
+curl -fsSLO https://github.com/PomodroizerLTD/pomodio-desktop-releases/releases/latest/download/SHA256SUMS.txt
+curl -fsSLO https://github.com/PomodroizerLTD/pomodio-desktop-releases/releases/latest/download/SHA256SUMS.txt.asc
+
+# 3. Verify the GPG signature (confirm fingerprint 5F813CC3688A4DEB5C370D2D27C013646C55EDA5)
+gpg --verify SHA256SUMS.txt.asc SHA256SUMS.txt
+
+# 4. Verify the downloaded installer checksum
+sha256sum -c --ignore-missing SHA256SUMS.txt
+```
+
+### Windows (PowerShell)
+
+```powershell
+Get-FileHash .\Pomodio_1.0.0_x64-setup.exe -Algorithm SHA256
+```
 
 ---
 
